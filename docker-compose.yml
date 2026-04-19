@@ -1,0 +1,40 @@
+services:
+  api-client-a:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: graphql-api-client-a
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: 4001
+      MONGODB_DB_NAME: graphql_users_client_a
+    ports:
+      - "4001:4001"
+    restart: unless-stopped
+
+  api-client-b:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: graphql-api-client-b
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: 4002
+      MONGODB_DB_NAME: graphql_users_client_b
+    ports:
+      - "4002:4002"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: graphql-frontend
+    depends_on:
+      - api-client-a
+      - api-client-b
+    ports:
+      - "5173:5173"
+    restart: unless-stopped
